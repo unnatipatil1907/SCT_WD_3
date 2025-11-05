@@ -1,0 +1,961 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Fun Quiz Challenge</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Comic Neue', cursive;
+        }
+        
+        body {
+            background: linear-gradient(135deg, #6a11cb 0%, #2575fc 100%);
+            color: #333;
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+        
+        .container {
+            width: 100%;
+            max-width: 800px;
+            background-color: white;
+            border-radius: 25px;
+            box-shadow: 0 15px 40px rgba(0, 0, 0, 0.3);
+            overflow: hidden;
+            position: relative;
+        }
+        
+        .header {
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            color: white;
+            padding: 25px;
+            text-align: center;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .header h1 {
+            font-size: 2.8rem;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+            animation: bounce 2s infinite;
+        }
+        
+        .header p {
+            font-size: 1.2rem;
+            opacity: 0.9;
+        }
+        
+        .confetti {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f0f;
+            top: 0;
+            opacity: 0;
+        }
+        
+        .content {
+            padding: 30px;
+        }
+        
+        .screen {
+            display: none;
+        }
+        
+        .active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        .welcome-screen {
+            text-align: center;
+        }
+        
+        .welcome-screen h2 {
+            color: #FF416C;
+            margin-bottom: 20px;
+            font-size: 2.2rem;
+        }
+        
+        .welcome-screen p {
+            margin-bottom: 30px;
+            font-size: 1.1rem;
+            line-height: 1.6;
+            color: #555;
+        }
+        
+        .character {
+            font-size: 5rem;
+            margin: 20px 0;
+            animation: float 3s ease-in-out infinite;
+        }
+        
+        .btn {
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            color: white;
+            border: none;
+            padding: 15px 35px;
+            font-size: 1.2rem;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 65, 108, 0.4);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(255, 65, 108, 0.6);
+        }
+        
+        .btn:active {
+            transform: translateY(2px);
+        }
+        
+        .btn::after {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 5px;
+            height: 5px;
+            background: rgba(255, 255, 255, 0.5);
+            opacity: 0;
+            border-radius: 100%;
+            transform: scale(1, 1) translate(-50%);
+            transform-origin: 50% 50%;
+        }
+        
+        .btn:focus:not(:active)::after {
+            animation: ripple 1s ease-out;
+        }
+        
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px dashed #eee;
+        }
+        
+        .question-count {
+            font-size: 1.2rem;
+            color: #FF416C;
+            font-weight: 700;
+        }
+        
+        .timer {
+            background-color: #FF416C;
+            color: white;
+            padding: 10px 20px;
+            border-radius: 50px;
+            font-weight: 700;
+            box-shadow: 0 3px 10px rgba(255, 65, 108, 0.3);
+            animation: pulse 1s infinite;
+        }
+        
+        .question {
+            font-size: 1.5rem;
+            margin-bottom: 25px;
+            color: #333;
+            line-height: 1.5;
+            padding: 15px;
+            background-color: #f9f9f9;
+            border-radius: 15px;
+            border-left: 5px solid #FF416C;
+        }
+        
+        .options {
+            margin-bottom: 30px;
+        }
+        
+        .option {
+            display: block;
+            width: 100%;
+            padding: 18px 25px;
+            margin-bottom: 15px;
+            background-color: #f8f9fa;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            font-size: 1.1rem;
+            text-align: left;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .option:hover {
+            background-color: #e9ecef;
+            border-color: #FF416C;
+            transform: translateX(10px);
+        }
+        
+        .option.selected {
+            background-color: #FF416C;
+            color: white;
+            border-color: #FF416C;
+            transform: scale(1.02);
+        }
+        
+        .option.multi-selected {
+            background-color: #8e2de2;
+            color: white;
+            border-color: #8e2de2;
+            transform: scale(1.02);
+        }
+        
+        .option.correct {
+            background-color: #4CAF50;
+            color: white;
+            border-color: #4CAF50;
+        }
+        
+        .option.incorrect {
+            background-color: #F44336;
+            color: white;
+            border-color: #F44336;
+        }
+        
+        .fill-blank {
+            width: 100%;
+            padding: 18px;
+            font-size: 1.1rem;
+            border: 2px solid #e9ecef;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            transition: all 0.3s;
+        }
+        
+        .fill-blank:focus {
+            outline: none;
+            border-color: #FF416C;
+            box-shadow: 0 0 0 3px rgba(255, 65, 108, 0.2);
+        }
+        
+        .navigation {
+            display: flex;
+            justify-content: space-between;
+        }
+        
+        .progress-bar {
+            height: 12px;
+            background-color: #e9ecef;
+            border-radius: 10px;
+            margin-bottom: 25px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.2);
+        }
+        
+        .progress {
+            height: 100%;
+            background: linear-gradient(to right, #FF416C, #FF4B2B);
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 10px;
+        }
+        
+        .result-screen {
+            text-align: center;
+        }
+        
+        .score-container {
+            background: linear-gradient(135deg, #FF416C, #FF4B2B);
+            color: white;
+            padding: 40px;
+            border-radius: 20px;
+            margin: 20px 0;
+            box-shadow: 0 10px 30px rgba(255, 65, 108, 0.3);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .score {
+            font-size: 5rem;
+            font-weight: 700;
+            margin: 10px 0;
+            text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+        }
+        
+        .score-text {
+            font-size: 1.8rem;
+            margin-bottom: 20px;
+        }
+        
+        .feedback {
+            font-size: 1.3rem;
+            margin: 20px 0;
+            color: #555;
+            padding: 15px;
+            border-radius: 15px;
+            background-color: #f9f9f9;
+        }
+        
+        .question-review {
+            text-align: left;
+            margin-top: 30px;
+        }
+        
+        .review-item {
+            margin-bottom: 25px;
+            padding: 20px;
+            border-radius: 15px;
+            background-color: #f8f9fa;
+            border-left: 5px solid #FF416C;
+            transition: transform 0.3s;
+        }
+        
+        .review-item:hover {
+            transform: translateY(-5px);
+        }
+        
+        .review-question {
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: #333;
+        }
+        
+        .review-answer {
+            margin-bottom: 5px;
+        }
+        
+        .correct {
+            color: #4CAF50;
+            font-weight: 700;
+        }
+        
+        .incorrect {
+            color: #F44336;
+            font-weight: 700;
+        }
+        
+        .celebration {
+            position: absolute;
+            font-size: 2rem;
+            opacity: 0;
+            z-index: 10;
+        }
+        
+        .hidden {
+            display: none;
+        }
+        
+        .fun-fact {
+            background-color: #FFFBCC;
+            border-left: 5px solid #FFD700;
+            padding: 15px;
+            margin: 20px 0;
+            border-radius: 10px;
+            font-style: italic;
+        }
+        
+        .emoji-reaction {
+            font-size: 3rem;
+            margin: 10px 0;
+            animation: pop 0.5s;
+        }
+        
+        /* Animations */
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-20px); }
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+        }
+        
+        @keyframes ripple {
+            0% { transform: scale(0, 0); opacity: 1; }
+            20% { transform: scale(25, 25); opacity: 1; }
+            100% { transform: scale(40, 40); opacity: 0; }
+        }
+        
+        @keyframes pop {
+            0% { transform: scale(0); }
+            80% { transform: scale(1.2); }
+            100% { transform: scale(1); }
+        }
+        
+        @keyframes confettiFall {
+            0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+            100% { transform: translateY(1000px) rotate(360deg); opacity: 0; }
+        }
+        
+        @media (max-width: 600px) {
+            .container {
+                border-radius: 20px;
+            }
+            
+            .header h1 {
+                font-size: 2.2rem;
+            }
+            
+            .question {
+                font-size: 1.3rem;
+            }
+            
+            .score {
+                font-size: 4rem;
+            }
+            
+            .character {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Fun Quiz Challenge</h1>
+            <p>Where Learning Meets Fun!</p>
+            <div id="confetti-container"></div>
+        </div>
+        
+        <div class="content">
+            <!-- Welcome Screen -->
+            <div id="welcome-screen" class="screen active">
+                <div class="welcome-screen">
+                    <div class="character">🎮</div>
+                    <h2>Ready for a Fun Challenge?</h2>
+                    <p>Get ready to test your knowledge with our super fun quiz featuring multiple question types, cool animations, and exciting rewards!</p>
+                    <div class="fun-fact">
+                        <i class="fas fa-lightbulb"></i> Did you know? The world's first computer programmer was a woman named Ada Lovelace!
+                    </div>
+                    <button id="start-btn" class="btn">
+                        <i class="fas fa-play"></i> Start Quiz Adventure
+                    </button>
+                </div>
+            </div>
+            
+            <!-- Quiz Screen -->
+            <div id="quiz-screen" class="screen">
+                <div class="quiz-header">
+                    <div class="question-count">Question <span id="current-question">1</span> of <span id="total-questions">5</span></div>
+                    <div class="timer">⏱️ <span id="time-left">15</span>s</div>
+                </div>
+                
+                <div class="progress-bar">
+                    <div class="progress" id="progress-bar"></div>
+                </div>
+                
+                <div class="question" id="question-text"></div>
+                
+                <div class="options" id="options-container"></div>
+                
+                <div class="navigation">
+                    <button id="prev-btn" class="btn"><i class="fas fa-arrow-left"></i> Previous</button>
+                    <button id="next-btn" class="btn">Next <i class="fas fa-arrow-right"></i></button>
+                    <button id="submit-btn" class="btn hidden"><i class="fas fa-flag-checkered"></i> Finish Quiz</button>
+                </div>
+            </div>
+            
+            <!-- Results Screen -->
+            <div id="results-screen" class="screen">
+                <div class="result-screen">
+                    <div id="celebration-container"></div>
+                    <h2>Quiz Completed! 🎉</h2>
+                    <p>Here's how you performed:</p>
+                    
+                    <div class="score-container">
+                        <div class="score-text">Your Score</div>
+                        <div class="score" id="final-score">0/5</div>
+                        <div id="score-message">Keep practicing to improve!</div>
+                    </div>
+                    
+                    <div class="emoji-reaction" id="emoji-reaction">😊</div>
+                    
+                    <div class="feedback" id="feedback"></div>
+                    
+                    <div class="question-review" id="question-review"></div>
+                    
+                    <button id="restart-btn" class="btn"><i class="fas fa-redo"></i> Play Again</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Quiz questions with different types
+        const quizQuestions = [
+            {
+                type: "single",
+                question: "What is the capital of France?",
+                options: ["Berlin", "Madrid", "Paris", "Rome"],
+                correctAnswer: 2,
+                funFact: "Paris is often called the 'City of Light' because of its early adoption of street lighting!"
+            },
+            {
+                type: "multi",
+                question: "Which of the following are programming languages?",
+                options: ["Python", "HTML", "CSS", "JavaScript"],
+                correctAnswers: [0, 3],
+                funFact: "Python is named after the British comedy group Monty Python, not the snake!"
+            },
+            {
+                type: "fill",
+                question: "The process of finding and fixing errors in code is called ______.",
+                correctAnswer: "debugging",
+                funFact: "The term 'debugging' originated when Grace Hopper found an actual moth causing issues in a computer!"
+            },
+            {
+                type: "single",
+                question: "Which planet is known as the Red Planet?",
+                options: ["Venus", "Mars", "Jupiter", "Saturn"],
+                correctAnswer: 1,
+                funFact: "Mars appears red due to iron oxide (rust) on its surface!"
+            },
+            {
+                type: "multi",
+                question: "Which of these are primary colors?",
+                options: ["Red", "Green", "Blue", "Yellow"],
+                correctAnswers: [0, 2, 3],
+                funFact: "In art, primary colors are red, blue, and yellow, but in light, they're red, green, and blue!"
+            }
+        ];
+
+        // DOM Elements
+        const welcomeScreen = document.getElementById('welcome-screen');
+        const quizScreen = document.getElementById('quiz-screen');
+        const resultsScreen = document.getElementById('results-screen');
+        const startBtn = document.getElementById('start-btn');
+        const prevBtn = document.getElementById('prev-btn');
+        const nextBtn = document.getElementById('next-btn');
+        const submitBtn = document.getElementById('submit-btn');
+        const restartBtn = document.getElementById('restart-btn');
+        const questionText = document.getElementById('question-text');
+        const optionsContainer = document.getElementById('options-container');
+        const currentQuestionEl = document.getElementById('current-question');
+        const totalQuestionsEl = document.getElementById('total-questions');
+        const timeLeftEl = document.getElementById('time-left');
+        const progressBar = document.getElementById('progress-bar');
+        const finalScoreEl = document.getElementById('final-score');
+        const scoreMessageEl = document.getElementById('score-message');
+        const feedbackEl = document.getElementById('feedback');
+        const questionReviewEl = document.getElementById('question-review');
+        const confettiContainer = document.getElementById('confetti-container');
+        const celebrationContainer = document.getElementById('celebration-container');
+        const emojiReaction = document.getElementById('emoji-reaction');
+
+        // Quiz state variables
+        let currentQuestionIndex = 0;
+        let userAnswers = Array(quizQuestions.length).fill(null);
+        let score = 0;
+        let timer;
+        let timeLeft = 15;
+
+        // Initialize the quiz
+        function initQuiz() {
+            totalQuestionsEl.textContent = quizQuestions.length;
+            showQuestion();
+            startTimer();
+            createConfetti();
+        }
+
+        // Show current question
+        function showQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            currentQuestionEl.textContent = currentQuestionIndex + 1;
+            questionText.textContent = question.question;
+            optionsContainer.innerHTML = '';
+            
+            // Update progress bar
+            progressBar.style.width = `${((currentQuestionIndex + 1) / quizQuestions.length) * 100}%`;
+            
+            // Show/hide navigation buttons
+            prevBtn.classList.toggle('hidden', currentQuestionIndex === 0);
+            nextBtn.classList.toggle('hidden', currentQuestionIndex === quizQuestions.length - 1);
+            submitBtn.classList.toggle('hidden', currentQuestionIndex !== quizQuestions.length - 1);
+            
+            // Create options based on question type
+            if (question.type === 'single' || question.type === 'multi') {
+                question.options.forEach((option, index) => {
+                    const optionElement = document.createElement('button');
+                    optionElement.className = 'option';
+                    optionElement.textContent = option;
+                    
+                    // Check if this option was previously selected
+                    if (userAnswers[currentQuestionIndex]) {
+                        if (question.type === 'single' && userAnswers[currentQuestionIndex].includes(index)) {
+                            optionElement.classList.add('selected');
+                        } else if (question.type === 'multi' && userAnswers[currentQuestionIndex].includes(index)) {
+                            optionElement.classList.add('multi-selected');
+                        }
+                    }
+                    
+                    optionElement.addEventListener('click', () => selectOption(index));
+                    optionsContainer.appendChild(optionElement);
+                });
+            } else if (question.type === 'fill') {
+                const inputElement = document.createElement('input');
+                inputElement.type = 'text';
+                inputElement.className = 'fill-blank';
+                inputElement.placeholder = 'Type your answer here...';
+                
+                // Fill with previous answer if exists
+                if (userAnswers[currentQuestionIndex] && userAnswers[currentQuestionIndex].length > 0) {
+                    inputElement.value = userAnswers[currentQuestionIndex][0];
+                }
+                
+                inputElement.addEventListener('input', () => {
+                    userAnswers[currentQuestionIndex] = [inputElement.value.trim()];
+                });
+                
+                optionsContainer.appendChild(inputElement);
+            }
+            
+            // Add fun fact if available
+            if (question.funFact) {
+                const funFactElement = document.createElement('div');
+                funFactElement.className = 'fun-fact';
+                funFactElement.innerHTML = `<i class="fas fa-lightbulb"></i> ${question.funFact}`;
+                optionsContainer.appendChild(funFactElement);
+            }
+        }
+
+        // Handle option selection
+        function selectOption(index) {
+            const question = quizQuestions[currentQuestionIndex];
+            
+            if (question.type === 'single') {
+                // Deselect all options
+                document.querySelectorAll('.option').forEach(opt => {
+                    opt.classList.remove('selected');
+                });
+                
+                // Select clicked option
+                document.querySelectorAll('.option')[index].classList.add('selected');
+                userAnswers[currentQuestionIndex] = [index];
+                
+                // Play selection sound
+                playSound('select');
+            } else if (question.type === 'multi') {
+                const optionElement = document.querySelectorAll('.option')[index];
+                
+                if (optionElement.classList.contains('multi-selected')) {
+                    optionElement.classList.remove('multi-selected');
+                    // Remove from answers
+                    const answerIndex = userAnswers[currentQuestionIndex] ? 
+                        userAnswers[currentQuestionIndex].indexOf(index) : -1;
+                    if (answerIndex > -1) {
+                        userAnswers[currentQuestionIndex].splice(answerIndex, 1);
+                    }
+                } else {
+                    optionElement.classList.add('multi-selected');
+                    // Add to answers
+                    if (!userAnswers[currentQuestionIndex]) {
+                        userAnswers[currentQuestionIndex] = [];
+                    }
+                    userAnswers[currentQuestionIndex].push(index);
+                }
+                
+                // Play selection sound
+                playSound('select');
+            }
+        }
+
+        // Start timer for current question
+        function startTimer() {
+            clearInterval(timer);
+            timeLeft = 15;
+            timeLeftEl.textContent = timeLeft;
+            
+            timer = setInterval(() => {
+                timeLeft--;
+                timeLeftEl.textContent = timeLeft;
+                
+                // Change color when time is running out
+                if (timeLeft <= 5) {
+                    timeLeftEl.parentElement.style.background = '#FF4B2B';
+                    timeLeftEl.parentElement.style.animation = 'pulse 0.5s infinite';
+                }
+                
+                if (timeLeft <= 0) {
+                    clearInterval(timer);
+                    playSound('timeup');
+                    nextQuestion();
+                }
+            }, 1000);
+        }
+
+        // Navigate to next question
+        function nextQuestion() {
+            if (currentQuestionIndex < quizQuestions.length - 1) {
+                currentQuestionIndex++;
+                showQuestion();
+                startTimer();
+                playSound('next');
+            } else {
+                submitQuiz();
+            }
+        }
+
+        // Navigate to previous question
+        function prevQuestion() {
+            if (currentQuestionIndex > 0) {
+                currentQuestionIndex--;
+                showQuestion();
+                startTimer();
+                playSound('prev');
+            }
+        }
+
+        // Submit the quiz and show results
+        function submitQuiz() {
+            clearInterval(timer);
+            calculateScore();
+            showResults();
+            createCelebration();
+            playSound(score >= quizQuestions.length/2 ? 'win' : 'lose');
+        }
+
+        // Calculate final score
+        function calculateScore() {
+            score = 0;
+            
+            quizQuestions.forEach((question, index) => {
+                const userAnswer = userAnswers[index];
+                
+                if (!userAnswer || userAnswer.length === 0) {
+                    return; // No answer provided
+                }
+                
+                if (question.type === 'single') {
+                    if (userAnswer[0] === question.correctAnswer) {
+                        score++;
+                    }
+                } else if (question.type === 'multi') {
+                    // Check if all correct answers are selected and no incorrect ones
+                    const correctCount = question.correctAnswers.length;
+                    let correctSelected = 0;
+                    
+                    userAnswer.forEach(answer => {
+                        if (question.correctAnswers.includes(answer)) {
+                            correctSelected++;
+                        }
+                    });
+                    
+                    // Only count if all correct answers are selected and no extra ones
+                    if (correctSelected === correctCount && userAnswer.length === correctCount) {
+                        score++;
+                    }
+                } else if (question.type === 'fill') {
+                    if (userAnswer[0].toLowerCase() === question.correctAnswer.toLowerCase()) {
+                        score++;
+                    }
+                }
+            });
+        }
+
+        // Show results screen
+        function showResults() {
+            quizScreen.classList.remove('active');
+            resultsScreen.classList.add('active');
+            
+            finalScoreEl.textContent = `${score}/${quizQuestions.length}`;
+            
+            // Set score message and emoji based on performance
+            const percentage = (score / quizQuestions.length) * 100;
+            if (percentage >= 90) {
+                scoreMessageEl.textContent = "Outstanding! You're a quiz master! 🌟";
+                emojiReaction.textContent = "🎉🤩🏆";
+            } else if (percentage >= 70) {
+                scoreMessageEl.textContent = "Great job! You know your stuff! 👍";
+                emojiReaction.textContent = "😎✨👏";
+            } else if (percentage >= 50) {
+                scoreMessageEl.textContent = "Good effort! Keep learning! 💪";
+                emojiReaction.textContent = "🙂👍🔍";
+            } else {
+                scoreMessageEl.textContent = "Keep practicing to improve! 📚";
+                emojiReaction.textContent = "😊📖✨";
+            }
+            
+            // Show feedback
+            feedbackEl.textContent = `You answered ${score} out of ${quizQuestions.length} questions correctly.`;
+            
+            // Show question review
+            questionReviewEl.innerHTML = '<h3>Question Review</h3>';
+            quizQuestions.forEach((question, index) => {
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'review-item';
+                
+                const questionEl = document.createElement('div');
+                questionEl.className = 'review-question';
+                questionEl.textContent = `${index + 1}. ${question.question}`;
+                reviewItem.appendChild(questionEl);
+                
+                const userAnswerEl = document.createElement('div');
+                userAnswerEl.className = 'review-answer';
+                
+                const userAnswer = userAnswers[index];
+                let userAnswerText = "No answer provided";
+                
+                if (userAnswer && userAnswer.length > 0) {
+                    if (question.type === 'single' || question.type === 'multi') {
+                        userAnswerText = userAnswer.map(idx => question.options[idx]).join(', ');
+                    } else if (question.type === 'fill') {
+                        userAnswerText = userAnswer[0];
+                    }
+                }
+                
+                userAnswerEl.innerHTML = `<strong>Your answer:</strong> ${userAnswerText}`;
+                reviewItem.appendChild(userAnswerEl);
+                
+                const correctAnswerEl = document.createElement('div');
+                correctAnswerEl.className = 'review-answer';
+                
+                let correctAnswerText = "";
+                if (question.type === 'single') {
+                    correctAnswerText = question.options[question.correctAnswer];
+                } else if (question.type === 'multi') {
+                    correctAnswerText = question.correctAnswers.map(idx => question.options[idx]).join(', ');
+                } else if (question.type === 'fill') {
+                    correctAnswerText = question.correctAnswer;
+                }
+                
+                correctAnswerEl.innerHTML = `<strong>Correct answer:</strong> ${correctAnswerText}`;
+                reviewItem.appendChild(correctAnswerEl);
+                
+                // Check if answer was correct
+                let isCorrect = false;
+                if (userAnswer && userAnswer.length > 0) {
+                    if (question.type === 'single') {
+                        isCorrect = userAnswer[0] === question.correctAnswer;
+                    } else if (question.type === 'multi') {
+                        const correctCount = question.correctAnswers.length;
+                        let correctSelected = 0;
+                        
+                        userAnswer.forEach(answer => {
+                            if (question.correctAnswers.includes(answer)) {
+                                correctSelected++;
+                            }
+                        });
+                        
+                        isCorrect = correctSelected === correctCount && userAnswer.length === correctCount;
+                    } else if (question.type === 'fill') {
+                        isCorrect = userAnswer[0].toLowerCase() === question.correctAnswer.toLowerCase();
+                    }
+                }
+                
+                const resultEl = document.createElement('div');
+                resultEl.className = isCorrect ? 'correct' : 'incorrect';
+                resultEl.innerHTML = isCorrect ? '✓ Correct' : '✗ Incorrect';
+                reviewItem.appendChild(resultEl);
+                
+                questionReviewEl.appendChild(reviewItem);
+            });
+        }
+
+        // Create confetti animation
+        function createConfetti() {
+            confettiContainer.innerHTML = '';
+            for (let i = 0; i < 50; i++) {
+                const confetti = document.createElement('div');
+                confetti.className = 'confetti';
+                confetti.style.left = Math.random() * 100 + 'vw';
+                confetti.style.animationDelay = Math.random() * 5 + 's';
+                confetti.style.animationDuration = Math.random() * 3 + 2 + 's';
+                confetti.style.backgroundColor = getRandomColor();
+                confetti.style.animation = `confettiFall ${Math.random() * 3 + 2}s linear infinite`;
+                confettiContainer.appendChild(confetti);
+            }
+        }
+
+        // Create celebration animation
+        function createCelebration() {
+            celebrationContainer.innerHTML = '';
+            const emojis = ['🎉', '🎊', '🥳', '🌟', '👏', '💫', '✨', '🏆'];
+            
+            for (let i = 0; i < 20; i++) {
+                const celebration = document.createElement('div');
+                celebration.className = 'celebration';
+                celebration.textContent = emojis[Math.floor(Math.random() * emojis.length)];
+                celebration.style.left = Math.random() * 100 + '%';
+                celebration.style.top = Math.random() * 100 + '%';
+                celebration.style.animation = `float ${Math.random() * 3 + 2}s ease-in-out infinite`;
+                celebration.style.animationDelay = Math.random() * 2 + 's';
+                celebrationContainer.appendChild(celebration);
+            }
+        }
+
+        // Play sound effects
+        function playSound(type) {
+            // In a real application, you would play actual sound files
+            // For this example, we'll just log the sound type
+            console.log(`Playing sound: ${type}`);
+        }
+
+        // Get random color for confetti
+        function getRandomColor() {
+            const colors = ['#FF416C', '#FF4B2B', '#8e2de2', '#4a00e0', '#00b09b', '#96c93d', '#ffe000', '#ff6b6b'];
+            return colors[Math.floor(Math.random() * colors.length)];
+        }
+
+        // Restart the quiz
+        function restartQuiz() {
+            currentQuestionIndex = 0;
+            userAnswers = Array(quizQuestions.length).fill(null);
+            score = 0;
+            
+            resultsScreen.classList.remove('active');
+            welcomeScreen.classList.add('active');
+            playSound('restart');
+        }
+
+        // Event listeners
+        startBtn.addEventListener('click', () => {
+            welcomeScreen.classList.remove('active');
+            quizScreen.classList.add('active');
+            initQuiz();
+            playSound('start');
+        });
+        
+        prevBtn.addEventListener('click', prevQuestion);
+        nextBtn.addEventListener('click', nextQuestion);
+        submitBtn.addEventListener('click', submitQuiz);
+        restartBtn.addEventListener('click', restartQuiz);
+        
+        // Add ripple effect to buttons
+        document.querySelectorAll('.btn').forEach(button => {
+            button.addEventListener('click', function(e) {
+                e.preventDefault();
+                const x = e.clientX - e.target.getBoundingClientRect().left;
+                const y = e.clientY - e.target.getBoundingClientRect().top;
+                
+                const ripple = document.createElement('span');
+                ripple.style.left = x + 'px';
+                ripple.style.top = y + 'px';
+                this.appendChild(ripple);
+                
+                setTimeout(() => {
+                    ripple.remove();
+                }, 600);
+            });
+        });
+    </script>
+</body>
+</html>
